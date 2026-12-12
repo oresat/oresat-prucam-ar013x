@@ -1,0 +1,53 @@
+name: Build kernel module
+
+on:
+  push:
+    branches: [master, cullen/ci]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-kernel-module:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      # Build in an armhf Debian bookworm container: the module targets the
+      # am335x (armhf) and the rcn-ee 6.12 headers are armhf-only packages.
+      - name: Build kernel module in armhf Debian bookworm container
+        run: |
+          docker run --rm \
+            --platform linux/armhf \
+            -e DEBIAN_FRONTEND=noninteractive \
+            -v "$GITHUB_WORKSPACE:/build/repo" \
+            debian:bookworm bash -euxc '
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                build-essential \
+                ca-certificates \
+                curl
+
+              # 6.12 kernel headers for am335x (BeagleBone) are published in
+              # the rcn-ee archive, signed with this key
+              curl -fsSL \
+                https://raw.githubusercontent.com/beagleboard/repos-armhf/master/bbb.io-keyring/suite/bookworm/debian/rcn-ee-archive-keyring.gpg \
+                -o /usr/share/keyrings/rcn-ee-archive-keyring.gpg
+              echo "deb [arch=armhf signed-by=/usr/share/keyrings/rcn-ee-archive-keyring.gpg] https://repos.rcn-ee.com/debian bookworm main" \
+                > /etc/apt/sources.list.d/rcn-ee.list
+              apt-get update
+
+              # bump this package name when a newer 6.12 bone release appears
+              apt-get install -y --no-install-recommends \
+                linux-headers-6.12.119-bone76
+
+              # build from inside the module directory: the Makefile picks PWD
+              # up from the environment to set the kbuild M= path
+              cd /build/repo/src/kernel_module
+              make KDIR=/usr/src/linux-headers-6.12.119-bone76
+              test -f prucam.ko
+            '
