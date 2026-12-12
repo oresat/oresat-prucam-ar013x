@@ -48,6 +48,6 @@ jobs:
               # build from inside the module directory: the Makefile picks PWD
               # up from the environment to set the kbuild M= path
               cd /build/repo/src/kernel_module
-              make
+              make ARCH=arm KDIR=/usr/src/linux-headers-6.12.119-bone76
               test -f prucam.ko
             '
