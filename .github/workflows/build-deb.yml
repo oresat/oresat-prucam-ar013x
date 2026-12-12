@@ -2,7 +2,7 @@ name: Build deb
 
 on:
   push:
-    branches: [master]
+    branches: [master, cullen/ci]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
