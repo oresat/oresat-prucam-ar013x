@@ -73,6 +73,7 @@ int init_camera_regs(camera_regs_t *regs)
     return 0;
 }
 
+// TODO: go through and add header comments
 int write_cam_reg(uint16_t reg, uint16_t val)
 {
     int ret;
@@ -92,6 +93,12 @@ int write_cam_reg(uint16_t reg, uint16_t val)
         printk(KERN_INFO "No data was written for reg %x", reg);
         return -EBADMSG;
     }
+    #if DEBUG
+    uint16_t new_val = 0;
+    if (read_cam_reg(reg, &new_val) == 0) {
+        printk(KERN_DEBUG "Reg Write Success: Regs[0x%x] = 0x%x", reg, new_val);
+    }
+    #endif /* if DEBUG */
 
     return 0;
 }
@@ -149,6 +156,9 @@ int read_cam_reg(uint16_t reg, uint16_t *val)
 
     // convert the BE value we read to LE and save to argument pointer
     *val = be16_to_cpu(val_be);
+    #if DEBUG
+    printk(KERN_DEBUG "Reg Read Success: Regs[0x%x] = 0x%x", reg, val);
+    #endif /* if DEBUG */
 
     return 0;
 }

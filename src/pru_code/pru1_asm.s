@@ -51,6 +51,7 @@ CHUNK_RESTART:
   ; trigger interrupt 20 to tell kernel the transfer is complete
   ldi r31, SYS_EVT_18_TRIGGER
   ; TODO do I need to clear this interrupt? I haven't in the past...
+  ; NOTE something is clearing this for us... otherwise the handler
 
   jmp     r3.w2 ; jump to link register to return 
 

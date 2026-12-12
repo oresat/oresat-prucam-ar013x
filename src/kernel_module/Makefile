@@ -1,7 +1,7 @@
 obj-m += prucam.o
 prucam-objs := prucam_main.o cam_gpio.o cam_i2c.o ar013x_sysfs.o
 mod_name=prucam.ko
-ccflags-y := -std=gnu99 -Wno-declaration-after-statement #this disables the C90 warnings
+ccflags-y := -Wall -Wextra
 
 KDIR ?= /lib/modules/`uname -r`/build
 PWD ?= `pwd`
@@ -9,7 +9,10 @@ PWD ?= `pwd`
 all: module
 
 module:
-	make -C $(KDIR) M=$(PWD) modules $(ccflag-y)
+	make -C $(KDIR) M=$(PWD) modules
+
+debug:
+	make -C $(KDIR) M=$(PWD) modules
 
 clean:
 	@make -C $(KDIR) M=$(PWD) clean
