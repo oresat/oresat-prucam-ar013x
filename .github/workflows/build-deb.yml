@@ -1,0 +1,71 @@
+name: Build deb
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-deb:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          # makedeb.sh versions the package with `git describe --tags`
+          fetch-depth: 0
+
+      # Build in an armhf Debian bookworm container: the package is
+      # Architecture: armhf and ti-pru-cgt-v2.3/ti-pru-software-v6.0 are
+      # armhf-only packages, so a native armhf environment is required.
+      - name: Build deb in armhf Debian bookworm container
+        run: |
+          docker run --rm \
+            --platform linux/armhf \
+            -e DEBIAN_FRONTEND=noninteractive \
+            -v "$GITHUB_WORKSPACE:/build/repo" \
+            debian:bookworm bash -euxc '
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                ca-certificates \
+                curl \
+                git
+
+              # ti-pru-cgt-v2.3 and ti-pru-software-v6.0 are only published
+              # in the rcn-ee archive, which is signed with this key
+              curl -fsSL \
+                https://raw.githubusercontent.com/beagleboard/repos-armhf/master/bbb.io-keyring/suite/bookworm/debian/rcn-ee-archive-keyring.gpg \
+                -o /usr/share/keyrings/rcn-ee-archive-keyring.gpg
+              echo "deb [arch=armhf signed-by=/usr/share/keyrings/rcn-ee-archive-keyring.gpg] https://repos.rcn-ee.com/debian bookworm main" \
+                > /etc/apt/sources.list.d/rcn-ee.list
+              apt-get update
+
+              apt-get install -y --no-install-recommends \
+                build-essential \
+                debhelper \
+                dh-dkms \
+                device-tree-compiler \
+                dkms \
+                dpkg-dev \
+                fakeroot \
+                ti-pru-cgt-v2.3 \
+                ti-pru-software-v6.0
+
+              # the checkout is owned by the runner user, not root
+              git config --global --add safe.directory /build/repo
+
+              cd /build/repo
+              ./makedeb.sh
+            '
+
+      - name: Upload deb artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: prucam-ar013x-deb
+          path: prucam-ar013x*.deb
+          if-no-files-found: error
