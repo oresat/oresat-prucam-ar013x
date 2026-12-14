@@ -212,6 +212,7 @@ bb.org-overlays/
 *.o.cmd
 *.ko.cmd
 .Module.symvers.cmd
+*.dwo
 
 # binaries
 read_prucam
