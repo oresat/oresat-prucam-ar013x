@@ -9,6 +9,7 @@
 
 #include "ar013x_regs.h"
 #include "cam_i2c.h"
+#include "prucam.h"
 
 #define CONTEXT_A 0
 #define CONTEXT_B 1
@@ -52,6 +53,7 @@ ssize_t ar013x_img_size_show(struct device *dev, struct device_attribute *attr,
     if (len <= 0)
         dev_err(dev, "prucam: invalid sprintf len %d", len);
 
+    PRUCAM_DEBUG("Read from %s", attr->attr.name);
     return len;
 }
 
@@ -100,6 +102,7 @@ ssize_t ar013x_img_size_store(struct device *dev, struct device_attribute *attr,
     if (r != 0)
         return r;
 
+    PRUCAM_DEBUG("Wrote to %s", attr->attr.name);
     return count;
 }
 
@@ -134,6 +137,7 @@ ssize_t ar013x_color_gain_show(struct device *dev,
     if (len <= 0)
         dev_err(dev, "prucam: Invalid sprintf len: %d\n", len);
 
+    PRUCAM_DEBUG("Read from %s", attr->attr.name);
     return len;
 }
 
@@ -176,6 +180,7 @@ ssize_t ar013x_color_gain_store(struct device *dev,
     if (r != 0)
         return r;
 
+    PRUCAM_DEBUG("Wrote to %s", attr->attr.name);
     return count;
 }
 
@@ -225,6 +230,7 @@ ssize_t ar013x_y_odd_store(struct device *dev, struct device_attribute *attr,
     if (r != 0)
         return r;
 
+    PRUCAM_DEBUG("Wrote to %s", attr->attr.name);
     return count;
 }
 
@@ -252,6 +258,7 @@ ssize_t ar013x_digital_test_show(struct device *dev,
     if (len <= 0)
         dev_err(dev, "prucam: invalid sprintf len %d", len);
 
+    PRUCAM_DEBUG("Read from %s", attr->attr.name);
     return len;
 }
 
@@ -308,6 +315,7 @@ ssize_t ar013x_digital_test_store(struct device *dev,
     if (r != 0)
         return r;
 
+    PRUCAM_DEBUG("Wrote to %s", attr->attr.name);
     return count;
 }
 
@@ -331,6 +339,7 @@ ssize_t ar013x_digital_binning_show(struct device *dev,
     if (len <= 0)
         dev_err(dev, "prucam: invalid sprintf len %d", len);
 
+    PRUCAM_DEBUG("Read from %s", attr->attr.name);
     return len;
 }
 
@@ -374,6 +383,7 @@ ssize_t ar013x_digital_binning_store(struct device *dev,
     if (r != 0)
         return r;
 
+    PRUCAM_DEBUG("Wrote to %s", attr->attr.name);
     return count;
 }
 
@@ -400,6 +410,7 @@ ssize_t ar013x_general_show(struct device *dev, struct device_attribute *attr,
     if (len <= 0)
         dev_err(dev, "prucam: invalid sprintf len %d", len);
 
+    PRUCAM_DEBUG("Read from %s", attr->attr.name);
     return len;
 }
 
@@ -430,6 +441,7 @@ ssize_t ar013x_general_store(struct device *dev, struct device_attribute *attr,
     if (r != 0)
         return r;
 
+    PRUCAM_DEBUG("Wrote to %s", attr->attr.name);
     return count;
 }
 
@@ -463,6 +475,7 @@ ssize_t ar013x_auto_exposure_show(struct device *dev,
     if (len <= 0)
         dev_err(dev, "prucam: invalid sprintf len %d", len);
 
+    PRUCAM_DEBUG("Read from %s", attr->attr.name);
     return len;
 }
 
@@ -523,6 +536,7 @@ ssize_t ar013x_auto_exposure_store(struct device *dev,
     if (r != 0)
         return r;
 
+    PRUCAM_DEBUG("Wrote to %s", attr->attr.name);
     return count;
 }
 
@@ -573,6 +587,7 @@ ssize_t ar013x_ae_general_show(struct device *dev,
     if (len <= 0)
         dev_err(dev, "prucam: invalid sprintf len %d", len);
 
+    PRUCAM_DEBUG("Read from %s", attr->attr.name);
     return len;
 }
 
@@ -628,5 +643,6 @@ ssize_t ar013x_ae_general_store(struct device *dev,
     if (r != 0)
         return r;
 
+    PRUCAM_DEBUG("Wrote to %s", attr->attr.name);
     return count;
 }
